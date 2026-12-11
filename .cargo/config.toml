@@ -1,0 +1,2 @@
+[env]
+CMAKE_TOOLCHAIN_FILE = { value = "scripts/static-msvc-crt.cmake", relative = true, force = true }

@@ -8,9 +8,10 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STR
 
 get_filename_component(_regaliant_root "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 file(TO_CMAKE_PATH "${_regaliant_root}" _regaliant_root)
-# SDL's assertions otherwise embed __FILE__ in the executable. SDL_FILE is specifically exposed
-# for builds that must not publish the source/build-machine path; use a neutral label here.
-set(_regaliant_pathmap " /DSDL_FILE=\\\"SDL\\\" /pathmap:\"${_regaliant_root}=ds\"")
+# SDL's assertions otherwise embed __FILE__ in the executable. Override both supported SDL
+# filename macros explicitly; the SDL_ASSERT_FILE override also covers SDL versions that define
+# it independently of SDL_FILE. Keep the MSVC path map as a second line of defense for debug data.
+set(_regaliant_pathmap " /DSDL_FILE=\\\"SDL\\\" /DSDL_ASSERT_FILE=\\\"SDL\\\" /pathmap:\"${_regaliant_root}=ds\"")
 
 if(DEFINED ENV{CARGO_HOME} AND NOT "$ENV{CARGO_HOME}" STREQUAL "")
   file(TO_CMAKE_PATH "$ENV{CARGO_HOME}" _cargo_home)

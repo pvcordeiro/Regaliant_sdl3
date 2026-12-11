@@ -119,7 +119,17 @@ foreach ($f in $programs.Keys) {
   $wide = [Text.Encoding]::Unicode.GetString($bytes).ToLowerInvariant()
   foreach ($n in $needles) {
     $k = $n.ToLowerInvariant()
-    if ($text.Contains($k) -or $wide.Contains($k)) { Write-Host "$f contains a path or name of this machine ($n); not packaged"; exit 1 }
+    $asciiAt = $text.IndexOf($k, [StringComparison]::Ordinal)
+    $wideAt = $wide.IndexOf($k, [StringComparison]::Ordinal)
+    if ($asciiAt -ge 0 -or $wideAt -ge 0) {
+      if ($asciiAt -ge 0) { $view = $text; $at = $asciiAt; $encoding = 'ASCII'; $offset = $at }
+      else { $view = $wide; $at = $wideAt; $encoding = 'UTF-16LE'; $offset = 2 * $at }
+      $start = [Math]::Max(0, $at - 48)
+      $length = [Math]::Min($view.Length - $start, $k.Length + 96)
+      $context = $view.Substring($start, $length) -replace '[^\x20-\x7e]', '.'
+      Write-Host "$f contains a path or name of this machine ($n) at byte $offset ($encoding); nearby: $context; not packaged"
+      exit 1
+    }
   }
   # (The executable sections blanked for the name: the PE section table's executable flag. And a
   # match whose four bytes, read as an address, point into those sections is an address in a

@@ -6,10 +6,10 @@
 //! device name, so SDL's virtual Xbox pad is not counted a second time.
 
 use parking_lot::Mutex;
-use sdl3::event::{Event, EventPump};
+use sdl3::event::Event;
 use sdl3::gamepad::{Axis, Gamepad};
 use sdl3::joystick::JoystickId;
-use sdl3::{GamepadSubsystem, Sdl};
+use sdl3::{EventPump, GamepadSubsystem, Sdl};
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::Relaxed};
 use std::time::{Duration, Instant};
@@ -160,14 +160,14 @@ impl SdlInput {
                 );
                 self.pads.push(pad);
             }
-            Err(e) => crate::warn!("controller: SDL3 could not open Steam Controller {id:?} ({e})"),
+            Err(e) => crate::warn!("controller: SDL3 could not open Steam Controller {} ({e})", id.0),
         }
     }
 
     fn remove(&mut self, id: JoystickId) {
         self.pads.retain(|pad| pad.id().ok() != Some(id));
         self.touches.retain(|touch| touch.id != id);
-        crate::info!("controller: SDL3 Steam Controller {id:?} disconnected");
+        crate::info!("controller: SDL3 Steam Controller {} disconnected", id.0);
     }
 
     fn pump(&mut self) {

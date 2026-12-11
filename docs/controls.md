@@ -2,7 +2,7 @@
 
 [Back to the main page](../README.md)
 
-Xbox and other XInput controllers work like the PS5 pad, with their own button prompts. PlayStation controllers (DualSense, DualSense Edge and DUALSHOCK 4) work directly over USB or Bluetooth, without Steam Input, with the game's own button prompts, vibration and light bar. Connect controllers at any time. All connected controllers play as one pad, so Steam Input can stay on with its default layout. If you remapped buttons in Steam Input or DS4Windows, turn it off for this game: the game also reads the controller itself, so the original buttons press too.
+Xbox and other XInput controllers work like the PS5 pad, with their own button prompts. PlayStation controllers (DualSense, DualSense Edge and DUALSHOCK 4) work directly over USB or Bluetooth, without Steam Input, with the game's own button prompts, vibration and light bar. Steam Controllers are read directly through SDL3, without adding Regaliant to Steam or using Steam Input. Their standard buttons, sticks and triggers work as a gamepad; touching the right trackpad moves the camera as the right stick. Connect controllers at any time. All connected controllers play as one pad. If Steam is running, its desktop layout may also produce input; exit Steam or disable that desktop layout to avoid duplicate presses.
 
 ## Keyboard and mouse
 

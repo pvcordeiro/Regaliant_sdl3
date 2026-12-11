@@ -22,6 +22,7 @@ mod placement;
 mod hostload;
 mod hle;
 mod input;
+mod steam_input;
 mod loader;
 mod pspad;
 mod mem;
@@ -2825,7 +2826,7 @@ This happens when other software takes that range. Restart the PC and try again.
     // against the time limit; an overnight sleep had ended a preparation's step at its limit.)
     let (mut slept, mut last_tick) = (Duration::ZERO, Instant::now());
     loop {
-        std::thread::sleep(Duration::from_millis(250));
+        input::wait_and_pump(Duration::from_millis(250));
         ticks += 1;
         let gap = last_tick.elapsed();
         last_tick = Instant::now();

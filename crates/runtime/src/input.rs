@@ -416,8 +416,14 @@ fn scripted(st: &mut PadState, flip: u64, quiet: bool) {
 /// `prepplay`: it plays by its own presses while the player may be using the PC); the presses
 /// and sticks given through `press_for`, `hold_stick` and the control channel still reach the game.
 pub static SYSTEM_OFF: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-/// An XInput controller connected at some point of the session (`pspad`'s summary when none was).
+/// A controller connected at some point of the session (`pspad`'s summary when none was).
 pub static XINPUT_SEEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Waits for the host monitor interval while pumping SDL's gamepad events on SDL's owning thread.
+/// The runtime's main thread is also SDL's main thread; the game runs on its own guest thread.
+pub fn wait_and_pump(duration: Duration) {
+    crate::steam_input::wait_and_pump(duration);
+}
 
 /// The XInput controllers seen: connected at the last ask, their report number when found,
 /// whether they changed since (in use), and when a missing one is asked for again.
@@ -516,6 +522,13 @@ pub fn xinput_state() -> Option<XINPUT_STATE> {
         x.on[i] = on;
     }
     drop(x);
+    if let Some(s) = crate::steam_input::state() {
+        any = true;
+        XINPUT_SEEN.store(true, Relaxed);
+        pad_merge(&mut m, &s.gamepad);
+        packets = packets.wrapping_add(s.packet);
+        used_xbox |= pad_busy(&s.gamepad);
+    }
     for p in crate::pspad::states() {
         any = true;
         if p.active {
@@ -555,6 +568,7 @@ pub fn rumble(left: u16, right: u16) {
             unsafe { XInputSetState(i, &mut v) };
         }
     }
+    crate::steam_input::rumble(left, right);
     crate::pspad::set_motors((left >> 8) as u8, (right >> 8) as u8);
 }
 
@@ -954,6 +968,7 @@ pub fn init(path: &std::path::Path) {
     }
     *LAYOUT.lock() = Some(std::sync::Arc::new(l));
     *LAYOUT_PATH.lock() = Some(path.to_path_buf());
+    crate::steam_input::init();
 }
 
 /// Binds `target`'s first binding to `input` with `mods` (None: removes that binding). An input

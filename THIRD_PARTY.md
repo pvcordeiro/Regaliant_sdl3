@@ -16,6 +16,8 @@ Zlib, 0BSD, CC0).
 | rspirv / spirv | SPIR-V module construction in the shader translator (`crates/rdna`) | Apache-2.0 |
 | miniz_oxide / adler2 | zlib for screenshots and the launcher's pictures | MIT OR Zlib OR Apache-2.0 / 0BSD OR MIT OR Apache-2.0 |
 | serde_json | reading the game's `param.json` | MIT OR Apache-2.0 |
+| sdl3 / sdl3-sys | direct Steam Controller gamepad and HIDAPI support (SDL3 is built from source and linked statically) | MIT / Zlib |
+| HIDAPI bundled with SDL3 | direct access to supported USB/Bluetooth HID controllers | HIDAPI original license (`SDL/src/hidapi/LICENSE-orig.txt`) |
 | mimalloc / libmimalloc-sys | the memory allocator (libmimalloc-sys builds Microsoft's mimalloc C sources bundled in it) | MIT |
 | zstd / zstd-safe / zstd-sys | the game read from a `.zar` archive and the launcher's Compress (zstd-sys builds Meta's zstd C sources bundled in it) | BSD-3-Clause (zstd-sys: BSD-3-Clause AND BSD-2-Clause; the zstd library: BSD-3-Clause) |
 | cc (build dependency) | compiles the vendored C sources below and mimalloc | MIT OR Apache-2.0 |
@@ -36,7 +38,7 @@ Their dependencies are MIT and/or Apache-2.0, except libloading (ISC, used by as
 ## In the programs built from this repository
 
 `regaliant.exe` and `regaliant-launcher.exe` contain the Rust standard library (MIT OR
-Apache-2.0), the crates and components above and the Microsoft C runtime (linked statically).
+Apache-2.0), the crates and components above, SDL3 (Zlib; linked statically), and the Microsoft C runtime (linked statically).
 Their notices are in `THIRD_PARTY_NOTICES.txt` (made by `scripts/notices.py`), and the player
 package's `README.txt` carries them after the player instructions, followed by the text of the
 GPL.

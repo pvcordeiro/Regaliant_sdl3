@@ -181,6 +181,25 @@ def zstd_notice(meta):
     return read(lic)
 
 
+def sdl3_notice(meta):
+    """The SDL3 C library built from the sdl3-src crate and linked into dsport.exe."""
+    p = next((p for p in meta['packages'] if p['name'] == 'sdl3-src'), None)
+    if p is None:
+        fail('sdl3-src not in the dependency graph')
+    root = Path(p['manifest_path']).parent / 'SDL'
+    lic = next((f for f in [root / 'LICENSE.txt', root / 'LICENSE'] if f.is_file()), None)
+    if lic is None:
+        fail(f'no SDL3 license under {root}')
+    # SDL's license has trailing spaces in its source file; normalize those so generated release
+    # notices remain diff-clean without changing the license text.
+    text = '\n'.join(line.rstrip() for line in read(lic).splitlines()) + '\n'
+    hidapi = root / 'src' / 'hidapi' / 'LICENSE-orig.txt'
+    if not hidapi.is_file():
+        fail(f'no bundled HIDAPI license at {hidapi}')
+    hidapi_text = '\n'.join(line.rstrip() for line in read(hidapi).splitlines()) + '\n'
+    return text + '\nHIDAPI bundled with SDL3 (original license):\n\n' + hidapi_text
+
+
 def rust_std_section():
     """The Rust standard library's notices from the toolchain that builds the programs (its
     COPYRIGHT-library.html): the in-tree entries, then each out-of-tree component once, then
@@ -265,6 +284,7 @@ def main():
         ('Rust crates', crates_section(linked_crates(meta))),
         ('mimalloc (built by libmimalloc-sys): the memory allocator', mimalloc_notice(meta)),
         ('zstd (built by zstd-sys): the game read from and written to a .zar archive', zstd_notice(meta)),
+        ('SDL3 (built from sdl3-src): native gamepad and HIDAPI support', sdl3_notice(meta)),
         ('LibAtrac9 (third_party/libatrac9): ATRAC9 decoding', read(ROOT / 'third_party/libatrac9/LICENSE')),
         ('minimp3 (third_party/minimp3): MP3 decoding (CC0, no notice required)', read(ROOT / 'third_party/minimp3/LICENSE')),
         ('Mesa addrlib: the gfx10 surface layout tables and logic (crates/runtime/src/gpu/swizzle_tables.rs, tiling.rs)',

@@ -1,0 +1,61 @@
+name: SDL3 Steam Controller test release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    # Regaliant and its static SDL3 build require MSVC. ARC does not officially support the
+    # Windows scale-set runner this build needs, so use GitHub's Windows image.
+    runs-on: windows-latest
+    steps:
+      - name: Check out the selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python for the package notices
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up the MSVC Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Check native build tools
+        shell: pwsh
+        run: |
+          rustc --version
+          cargo --version
+          cmake --version
+
+      - name: Download and verify the optional upscalers
+        shell: pwsh
+        run: .\scripts\upscalers.ps1
+
+      - name: Build the full test package
+        shell: pwsh
+        run: .\scripts\package.ps1
+
+      - name: Choose release tag
+        id: release
+        shell: pwsh
+        run: |
+          "tag=sdl3-test-$env:GITHUB_RUN_NUMBER" >> $env:GITHUB_OUTPUT
+          "name=SDL3 Steam Controller test build #$env:GITHUB_RUN_NUMBER" >> $env:GITHUB_OUTPUT
+
+      - name: Publish prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release.outputs.tag }}
+          name: ${{ steps.release.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          files: dist/Regaliant-*.zip
+          body: SDL3 direct Steam Controller test build. Bundled upscalers match the normal package; DLSS is offered by the launcher and is not included in the ZIP.
+          prerelease: true
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

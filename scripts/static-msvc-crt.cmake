@@ -23,5 +23,11 @@ if(DEFINED ENV{USERPROFILE} AND NOT "$ENV{USERPROFILE}" STREQUAL "")
   string(APPEND _regaliant_pathmap " /pathmap:\"${_user_profile}=home\"")
 endif()
 
-string(APPEND CMAKE_C_FLAGS_INIT "${_regaliant_pathmap}")
-string(APPEND CMAKE_CXX_FLAGS_INIT "${_regaliant_pathmap}")
+# Set the cache variables consumed by SDL's CMake build directly. Some nested CMake projects
+# initialize their language flags before CMAKE_*_FLAGS_INIT from a toolchain file takes effect;
+# in that case SDL's assertion records retain absolute source paths despite the intended overrides.
+if(NOT DEFINED REGALIANT_PATHMAP_FLAGS_APPLIED)
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS}${_regaliant_pathmap}" CACHE STRING "" FORCE)
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}${_regaliant_pathmap}" CACHE STRING "" FORCE)
+  set(REGALIANT_PATHMAP_FLAGS_APPLIED TRUE CACHE INTERNAL "" FORCE)
+endif()

@@ -36,6 +36,10 @@ jobs:
         shell: pwsh
         run: .\scripts\upscalers.ps1
 
+      - name: Use a project-local Cargo cache
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force .cargo-home | Out-Null
+
       - name: Build the full test package
         shell: pwsh
         run: .\scripts\package.ps1
